@@ -15,11 +15,17 @@ export function drawDraftTree(canvas: HTMLCanvasElement, round: SpecRound | null
   const boxW = Math.min(70, (W - 40) / Math.max(n, 1) - 10);
   const y = H / 2;
   for (let i = 0; i < n; i++) {
-    const step = round.steps[i]!;
+    const step = round.steps[i];
     const x = 30 + i * ((W - 60) / n);
-    const accepted = step.accepted;
-    ctx.fillStyle = accepted ? "rgba(52, 211, 153, 0.25)" : "rgba(248, 113, 113, 0.25)";
-    ctx.strokeStyle = accepted ? "#34d399" : "#f87171";
+    // Draft tokens after the first rejection are proposed but never verified.
+    const verified = step !== undefined;
+    const accepted = verified && step.accepted;
+    ctx.fillStyle = !verified
+      ? "rgba(148, 163, 184, 0.16)"
+      : accepted
+        ? "rgba(52, 211, 153, 0.25)"
+        : "rgba(248, 113, 113, 0.25)";
+    ctx.strokeStyle = !verified ? "#64748b" : accepted ? "#34d399" : "#f87171";
     ctx.lineWidth = 2;
     roundRect(ctx, x, y - 28, boxW, 56, 10);
     ctx.fill();
@@ -27,11 +33,15 @@ export function drawDraftTree(canvas: HTMLCanvasElement, round: SpecRound | null
     ctx.fillStyle = "#e7ecf8";
     ctx.font = "bold 16px ui-monospace, monospace";
     ctx.textAlign = "center";
-    const ch = (itos[step.token] ?? "?").replace(/\n/g, "↵");
+    const token = step?.token ?? round.draftTokens[i]!;
+    const ch = (itos[token] ?? "?").replace(/\n/g, "↵");
     ctx.fillText(ch, x + boxW / 2, y + 5);
     ctx.font = "10px Inter, sans-serif";
     ctx.fillStyle = "#8a95b5";
-    ctx.fillText(`p=${step.draftProb.toFixed(2)} q=${step.targetProb.toFixed(2)}`, x + boxW / 2, y + 40);
+    const label = verified
+      ? `p=${step.draftProb.toFixed(2)} q=${step.targetProb.toFixed(2)}`
+      : "not verified";
+    ctx.fillText(label, x + boxW / 2, y + 40);
     if (i < n - 1) {
       ctx.strokeStyle = "#475569";
       ctx.beginPath();

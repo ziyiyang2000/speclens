@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Speclens — speculative decoding and KV-cache inference microscope for large language models: draft/target GPT, acceptance tree, cache occupancy and FLOPs speedup in the browser."
+    />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Speclens · Speculative Decoding & KV-Cache Microscope</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="./favicon.svg" alt="" width="34" height="34" />
+        <div>
+          <div class="brand-name">SPECLENS</div>
+          <div class="brand-sub" data-i18n="tagline">Speculative Decoding &amp; KV-Cache Microscope</div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="spec" data-i18n="tabSpec">Speculative</button>
+        <button class="tab" data-tab="cache" data-i18n="tabCache">KV-cache</button>
+        <button class="tab" data-tab="compare" data-i18n="tabCompare">Compare</button>
+      </nav>
+      <div class="status-pill" id="status" data-i18n="ready">ready</div>
+      <div class="top-actions">
+        <a class="btn ghost" href="https://github.com/ziyiyang2000/speclens" target="_blank" rel="noopener"
+          >GitHub</a
+        >
+        <button id="lang" class="btn ghost">中文</button>
+      </div>
+    </header>
+    <main>
+      <section class="view" id="view-spec">
+        <div class="grid">
+          <section class="card">
+            <h2 data-i18n="prompt">Prompt</h2>
+            <textarea id="prompt" rows="4" spellcheck="false">the cat sat on the mat and</textarea>
+            <label class="field slider"
+              ><span data-i18n="gamma">Draft length γ</span>
+              <input id="gamma" type="range" min="1" max="8" step="1" value="4" /><output id="gamma-val"
+                >4</output
+              >
+            </label>
+            <label class="field slider"
+              ><span data-i18n="temperature">Temperature</span>
+              <input id="temp" type="range" min="0.2" max="1.5" step="0.05" value="1" /><output id="temp-val"
+                >1.00</output
+              >
+            </label>
+            <div class="row">
+              <button id="prefill" class="btn" data-i18n="prefill">Prefill</button>
+              <button id="round" class="btn primary" data-i18n="round">Run one round</button>
+              <button id="runN" class="btn" data-i18n="runN">Run N rounds</button>
+            </div>
+            <label class="field slider"
+              ><span data-i18n="rounds">Rounds</span>
+              <input id="nrounds" type="range" min="1" max="20" step="1" value="5" /><output id="nrounds-val"
+                >5</output
+              >
+            </label>
+            <dl class="kv" id="metrics"></dl>
+          </section>
+          <section class="card">
+            <h2 data-i18n="draftTree">Draft acceptance tree</h2>
+            <canvas id="tree" width="560" height="200"></canvas>
+            <div class="hint" data-i18n="draftHint"></div>
+            <h2 data-i18n="sequence">Committed sequence</h2>
+            <div class="seq" id="seq"></div>
+          </section>
+        </div>
+      </section>
+      <section class="view hidden" id="view-cache">
+        <div class="grid">
+          <section class="card">
+            <h2 data-i18n="cacheTitle">Target KV-cache occupancy</h2>
+            <canvas id="cache" width="640" height="160"></canvas>
+            <div class="hint" data-i18n="cacheHint"></div>
+            <dl class="kv" id="cache-metrics"></dl>
+          </section>
+          <section class="card">
+            <h2 data-i18n="history">Round history</h2>
+            <div class="history" id="history"></div>
+          </section>
+        </div>
+      </section>
+      <section class="view hidden" id="view-compare">
+        <div class="grid">
+          <section class="card">
+            <h2 data-i18n="speedup">Estimated FLOPs speedup</h2>
+            <canvas id="speedup" width="560" height="240"></canvas>
+            <div class="hint">
+              Speedup ≈ (autoregressive target FLOPs for committed tokens) / (draft + verify FLOPs). Values
+              near 1× are expected when draft/target disagree often; higher when acceptance is high.
+            </div>
+          </section>
+          <section class="card">
+            <h2 data-i18n="metrics">Inference metrics</h2>
+            <dl class="kv" id="compare-metrics"></dl>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="foot" data-i18n="footer"></footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

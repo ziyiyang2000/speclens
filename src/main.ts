@@ -66,7 +66,7 @@ function encodePrompt(text: string): number[] {
 
 function boot() {
   const cfg = defaultSpecConfig(itos.length);
-  ui.state = createSpecState(cfg, 11);
+  ui.state = createSpecState(cfg, 11, itos);
   const info = modelInfo(ui.state);
   $("status").textContent =
     `draft ${info.draftParams.toLocaleString()} · target ${info.targetParams.toLocaleString()}`;

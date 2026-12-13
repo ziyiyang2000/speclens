@@ -23,6 +23,7 @@ import {
   type GPT,
   type GPTConfig,
 } from "../nn/gpt";
+import { loadPretrained } from "../nn/weights";
 
 export interface SpecConfig {
   vocabSize: number;
@@ -73,7 +74,7 @@ export function defaultSpecConfig(vocabSize: number): SpecConfig {
   };
 }
 
-export function createSpecState(cfg: SpecConfig, seed = 7): SpecState {
+export function createSpecState(cfg: SpecConfig, seed = 7, itos?: string[]): SpecState {
   const draft = createGPT(
     { ...cfg.draft, vocabSize: cfg.vocabSize, blockSize: cfg.blockSize, name: "draft" },
     seed,
@@ -82,6 +83,7 @@ export function createSpecState(cfg: SpecConfig, seed = 7): SpecState {
     { ...cfg.target, vocabSize: cfg.vocabSize, blockSize: cfg.blockSize, name: "target" },
     seed + 1,
   );
+  if (itos) loadPretrained(draft, target, itos);
   return {
     draft,
     target,

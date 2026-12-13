@@ -20,8 +20,8 @@ in your browser.
 
 ![Speclens speculative decoding](docs/speculative.png)
 
-> Speclens is a teaching-scale inference demo: character tokens, short context, randomly initialised
-> weights. It implements the real speculative-decoding acceptance rule and KV-cache mechanics, but it is
+> Speclens is a teaching-scale inference demo: character tokens, short context, and small draft and target
+> models trained on a synthetic story corpus. It implements the real speculative-decoding acceptance rule and KV-cache mechanics, but it is
 > not a production serving stack and does not claim wall-clock speedups of frontier systems.
 
 ## Highlights

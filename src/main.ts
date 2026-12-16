@@ -11,6 +11,7 @@ import {
 } from "./infer/speculative";
 import { applyLang, t, type Lang } from "./ui/i18n";
 import { drawDraftTree, drawCache, drawSpeedup } from "./ui/draw";
+import { encodePromptSkipping } from "./infer/prompt";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -33,7 +34,26 @@ const ui = {
   state: null as SpecState | null,
   lastRound: null as SpecRound | null,
   speedupHist: [] as number[],
+  promptNote: null as null | { skipped: number; truncated: boolean; tooShort: boolean },
 };
+
+const PROMPT_LIMIT = 40;
+
+function renderPromptNote() {
+  const note = $("prompt-note");
+  const n = ui.promptNote;
+  if (!n) {
+    note.textContent = "";
+    note.hidden = true;
+    return;
+  }
+  const parts: string[] = [];
+  if (n.skipped > 0) parts.push(t(ui.lang, "skippedChars").replace("{n}", String(n.skipped)));
+  if (n.truncated) parts.push(t(ui.lang, "truncatedPrompt").replace("{n}", String(PROMPT_LIMIT)));
+  if (n.tooShort) parts.push(t(ui.lang, "promptTooShort"));
+  note.textContent = parts.join(" ");
+  note.hidden = parts.length === 0;
+}
 
 function showTab(name: string) {
   document
@@ -55,13 +75,8 @@ const gammaEl = bindSlider("gamma", "gamma-val", String);
 const tempEl = bindSlider("temp", "temp-val", (n) => n.toFixed(2));
 const nRoundsEl = bindSlider("nrounds", "nrounds-val", String);
 
-function encodePrompt(text: string): number[] {
-  const ids: number[] = [];
-  for (const ch of text) {
-    const id = stoi.get(ch);
-    if (id !== undefined) ids.push(id);
-  }
-  return ids.slice(0, 40);
+function encodePrompt(text: string) {
+  return encodePromptSkipping(text, stoi, PROMPT_LIMIT);
 }
 
 function boot() {
@@ -75,8 +90,18 @@ function boot() {
 
 function doPrefill() {
   if (!ui.state) return;
-  const ids = encodePrompt(($("prompt") as HTMLTextAreaElement).value || "the cat sat");
-  if (ids.length < 2) return;
+  const encoded = encodePrompt(($("prompt") as HTMLTextAreaElement).value || "the cat sat");
+  const ids = encoded.ids;
+  if (ids.length < 2) {
+    ui.promptNote = { skipped: encoded.skipped, truncated: encoded.truncated, tooShort: true };
+    renderPromptNote();
+    return;
+  }
+  ui.promptNote =
+    encoded.skipped > 0 || encoded.truncated
+      ? { skipped: encoded.skipped, truncated: encoded.truncated, tooShort: false }
+      : null;
+  renderPromptNote();
   prefill(ui.state, ids);
   ui.lastRound = null;
   ui.speedupHist = [];
@@ -147,6 +172,7 @@ $("lang").onclick = () => {
   $("lang").textContent = ui.lang === "en" ? "中文" : "EN";
   applyLang(ui.lang);
   render();
+  renderPromptNote();
 };
 
 applyLang(ui.lang);

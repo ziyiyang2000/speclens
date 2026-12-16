@@ -28,6 +28,7 @@ in your browser.
 
 - **Speculative decoding** — draft γ tokens with a small model; verify all γ+1 positions in one target forward; accept with `min(1, q/p)`; on rejection sample from `norm(max(0, q−p))`.
 - **KV-cache** — incremental key/value storage per layer; truncate on rejection; occupancy visualisation (prompt vs generated slots).
+- **Prompt feedback** — characters outside the character vocabulary are skipped, and a prompt longer than 40 in-vocabulary characters is cut; the page reports both instead of doing it silently.
 - **Acceptance tree** — per-token draft/target probabilities, accept probability and accept/reject colouring.
 - **FLOPs accounting** — compare estimated autoregressive target cost vs draft+verify cost.
 - **Two GPT sizes** — draft ≈ 1 layer / d=32; target ≈ 2 layers / d=64 (configurable in code).

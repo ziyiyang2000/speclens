@@ -32,6 +32,9 @@ const dict = {
     bytes: "Approx. bytes",
     sequence: "Committed sequence",
     history: "Round history",
+    skippedChars: "Skipped {n} character(s) that are not in the vocabulary.",
+    truncatedPrompt: "Only the first {n} in-vocabulary characters are used.",
+    promptTooShort: "Fewer than 2 vocabulary characters remain, so the previous sequence was kept.",
     footer:
       "Speclens is a teaching-scale speculative decoding demo: a tiny draft GPT and a slightly larger target GPT, character tokens, short context. Same algorithm family used to accelerate frontier LLM inference — not a production serving stack.",
   },
@@ -66,6 +69,9 @@ const dict = {
     bytes: "大约字节数",
     sequence: "已提交序列",
     history: "轮次历史",
+    skippedChars: "已跳过 {n} 个不在词表中的字符。",
+    truncatedPrompt: "只使用前 {n} 个词表内字符。",
+    promptTooShort: "词表内剩余字符少于 2 个，因此保留了原来的序列。",
     footer:
       "Speclens 是教学规模的推测解码演示：一个很小的草稿 GPT 和一个稍大的目标 GPT，字符级词表、短上下文。算法族与加速前沿 LLM 推理相同，但不是生产级推理服务。",
   },
